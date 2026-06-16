@@ -19,11 +19,14 @@
       "infoPlist": {
         "UIBackgroundModes": [
           "audio",
+          "location",
+          "audio",
           "location"
         ],
         "NSLocationWhenInUseUsageDescription": "Runners tracks your GPS route during workouts.",
         "NSLocationAlwaysUsageDescription": "Runners tracks your GPS route during workouts.",
-        "NSLocationAlwaysAndWhenInUseUsageDescription": "Allow Runners to track your route while running."
+        "NSLocationAlwaysAndWhenInUseUsageDescription": "Allow Runners to track your route while running.",
+        "ITSAppUsesNonExemptEncryption": false
       }
     },
     "android": {

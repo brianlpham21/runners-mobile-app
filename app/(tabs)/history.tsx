@@ -94,8 +94,7 @@ export default function HistoryScreen() {
   );
 }
 
-// ─── Big stat chip ─────────────────────────────────────────────────────────────
-
+// Big stat chip
 function BigStat({ icon, value, label }: { icon: React.ComponentProps<typeof Ionicons>['name']; value: string; label: string }) {
   return (
     <View style={styles.bigStat}>
@@ -106,8 +105,7 @@ function BigStat({ icon, value, label }: { icon: React.ComponentProps<typeof Ion
   );
 }
 
-// ─── Workout card ──────────────────────────────────────────────────────────────
-
+// Workout card
 function WorkoutCard({
   workout,
   pace,
@@ -220,8 +218,7 @@ function StatChip({ icon, value, gps }: { icon: React.ComponentProps<typeof Ioni
   );
 }
 
-// ─── Styles ────────────────────────────────────────────────────────────────────
-
+// Styles
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: Colors.background },
   header: { paddingHorizontal: Spacing.lg, paddingTop: Spacing.sm, paddingBottom: Spacing.md },

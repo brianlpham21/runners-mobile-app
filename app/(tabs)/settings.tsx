@@ -240,8 +240,7 @@ export default function SettingsScreen() {
   );
 }
 
-// ─── Shared sub-components ────────────────────────────────────────────────────
-
+// Shared sub-components
 function SectionHeader({ title }: { title: string }) {
   return <Text style={styles.sectionHeader}>{title.toUpperCase()}</Text>;
 }
@@ -276,8 +275,7 @@ function SegmentedControl({
   );
 }
 
-// ─── Styles ────────────────────────────────────────────────────────────────────
-
+// Styles
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: Colors.background },
   header: { paddingHorizontal: Spacing.lg, paddingTop: Spacing.sm, paddingBottom: Spacing.md },

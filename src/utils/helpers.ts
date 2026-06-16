@@ -41,8 +41,7 @@ export function difficultyLabel(d: string): string {
   return d.charAt(0).toUpperCase() + d.slice(1);
 }
 
-// ─── Aggregate stats ──────────────────────────────────────────────────────────
-
+// Aggregate stats
 export interface Stats {
   totalWorkouts: number;
   totalTimeSeconds: number;
@@ -73,8 +72,7 @@ export function computeStats(
   };
 }
 
-// ─── Streak calculation ───────────────────────────────────────────────────────
-
+// Streak calculation
 export function computeStreak(
   completedWorkouts: CompletedWorkout[],
   programId: string,

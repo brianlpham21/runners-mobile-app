@@ -1,5 +1,4 @@
-// ─── Interval / Workout data model ───────────────────────────────────────────
-
+// Interval / Workout data model
 export type IntervalType = 'walk' | 'run';
 export type Difficulty = 'beginner' | 'intermediate' | 'advanced';
 
@@ -34,8 +33,7 @@ export interface Program {
   weeks: ProgramWeek[];
 }
 
-// ─── GPS / Route data ─────────────────────────────────────────────────────────
-
+// GPS / Route data
 export interface RouteCoordinate {
   latitude: number;
   longitude: number;
@@ -56,8 +54,7 @@ export interface RouteData {
   boundingBox: RouteBoundingBox;
 }
 
-// ─── Persisted state ──────────────────────────────────────────────────────────
-
+// Persisted state
 export interface EnrolledProgram {
   programId: string;
   enrolledAt: string;
@@ -91,8 +88,7 @@ export interface UserSettings {
   pauseTrackingOnPause: boolean; // pause GPS when workout is paused
 }
 
-// ─── Derived helpers ──────────────────────────────────────────────────────────
-
+// Derived helpers
 export interface WorkoutProgress {
   totalWorkouts: number;
   completedCount: number;

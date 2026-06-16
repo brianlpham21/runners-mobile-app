@@ -1,18 +1,18 @@
-import { useState, useRef, useCallback, useEffect } from 'react';
-import * as Location from 'expo-location';
-import { RouteCoordinate, RouteData, IntervalType } from '../types';
+import { useState, useRef, useCallback, useEffect } from "react";
+import * as Location from "expo-location";
+import { RouteCoordinate, RouteData, IntervalType } from "../types";
 import {
   haversineDistanceMeters,
   calculateBoundingBox,
   recentPace,
-} from '../utils/geo';
+} from "../utils/geo";
 
 const SIGNAL_LOST_THRESHOLD_MS = 30_000; // no update in 30s → signal lost
 const SIGNAL_CHECK_INTERVAL_MS = 8_000;
 const PACE_UPDATE_INTERVAL_MS = 10_000;
-const TREADMILL_THRESHOLD_MS = 60_000;    // no movement in 60s → treadmill prompt
+const TREADMILL_THRESHOLD_MS = 60_000; // no movement in 60s → treadmill prompt
 
-export type LocationPermission = 'undetermined' | 'granted' | 'denied';
+export type LocationPermission = "undetermined" | "granted" | "denied";
 
 export interface UseLocationTrackingReturn {
   permissionStatus: LocationPermission;
@@ -22,7 +22,7 @@ export interface UseLocationTrackingReturn {
   distanceMeters: number;
   paceMinPerUnit: number;
   gpsSignalLost: boolean;
-  treadmillPrompt: boolean;       // true → show "treadmill mode?" dialog
+  treadmillPrompt: boolean; // true → show "treadmill mode?" dialog
   dismissTreadmillPrompt: () => void;
   isTracking: boolean;
   startTracking: (initialType: IntervalType) => Promise<void>;
@@ -34,12 +34,16 @@ export interface UseLocationTrackingReturn {
 
 export function useLocationTracking(
   gpsEnabled: boolean,
-  accuracy: 'high' | 'balanced',
-  paceUnit: 'km' | 'mile',
+  accuracy: "high" | "balanced",
+  paceUnit: "km" | "mile",
 ): UseLocationTrackingReturn {
-  const [permissionStatus, setPermissionStatus] = useState<LocationPermission>('undetermined');
+  const [permissionStatus, setPermissionStatus] =
+    useState<LocationPermission>("undetermined");
   const [coordinates, setCoordinates] = useState<RouteCoordinate[]>([]);
-  const [currentPosition, setCurrentPosition] = useState<{ latitude: number; longitude: number } | null>(null);
+  const [currentPosition, setCurrentPosition] = useState<{
+    latitude: number;
+    longitude: number;
+  } | null>(null);
   const [distanceMeters, setDistanceMeters] = useState(0);
   const [paceMinPerUnit, setPaceMinPerUnit] = useState(0);
   const [gpsSignalLost, setGpsSignalLost] = useState(false);
@@ -48,7 +52,7 @@ export function useLocationTracking(
 
   // Refs that the watchPositionAsync callback reads without stale closures
   const subscriptionRef = useRef<Location.LocationSubscription | null>(null);
-  const currentTypeRef = useRef<IntervalType>('walk');
+  const currentTypeRef = useRef<IntervalType>("walk");
   const coordsRef = useRef<RouteCoordinate[]>([]);
   const distanceRef = useRef(0);
   const lastUpdateRef = useRef(0);
@@ -58,25 +62,27 @@ export function useLocationTracking(
   const paceTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const treadmillTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // ── Permission ──────────────────────────────────────────────────────────────
-
+  // Permission
   useEffect(() => {
     Location.getForegroundPermissionsAsync().then(({ status }) => {
       setPermissionStatus(
-        status === 'granted' ? 'granted' : status === 'denied' ? 'denied' : 'undetermined',
+        status === "granted"
+          ? "granted"
+          : status === "denied"
+            ? "denied"
+            : "undetermined",
       );
     });
   }, []);
 
   const requestPermission = useCallback(async (): Promise<boolean> => {
     const { status } = await Location.requestForegroundPermissionsAsync();
-    const granted = status === 'granted';
-    setPermissionStatus(granted ? 'granted' : 'denied');
+    const granted = status === "granted";
+    setPermissionStatus(granted ? "granted" : "denied");
     return granted;
   }, []);
 
-  // ── Signal-loss detector ────────────────────────────────────────────────────
-
+  // Signal-loss detector
   const stopSignalTimer = useCallback(() => {
     if (signalTimerRef.current) {
       clearInterval(signalTimerRef.current);
@@ -87,13 +93,13 @@ export function useLocationTracking(
   const startSignalTimer = useCallback(() => {
     stopSignalTimer();
     signalTimerRef.current = setInterval(() => {
-      const lost = Date.now() - lastUpdateRef.current > SIGNAL_LOST_THRESHOLD_MS;
+      const lost =
+        Date.now() - lastUpdateRef.current > SIGNAL_LOST_THRESHOLD_MS;
       setGpsSignalLost(lost);
     }, SIGNAL_CHECK_INTERVAL_MS);
   }, [stopSignalTimer]);
 
-  // ── Rolling pace ────────────────────────────────────────────────────────────
-
+  // Rolling pace
   const stopPaceTimer = useCallback(() => {
     if (paceTimerRef.current) {
       clearInterval(paceTimerRef.current);
@@ -109,8 +115,7 @@ export function useLocationTracking(
     }, PACE_UPDATE_INTERVAL_MS);
   }, [stopPaceTimer, paceUnit]);
 
-  // ── Treadmill detector ──────────────────────────────────────────────────────
-
+  // Treadmill detector
   const armTreadmillTimer = useCallback(() => {
     if (treadmillTimerRef.current) clearTimeout(treadmillTimerRef.current);
     treadmillTimerRef.current = setTimeout(() => {
@@ -128,45 +133,49 @@ export function useLocationTracking(
     }
   }, []);
 
-  const dismissTreadmillPrompt = useCallback(() => setTreadmillPrompt(false), []);
+  const dismissTreadmillPrompt = useCallback(
+    () => setTreadmillPrompt(false),
+    [],
+  );
 
-  // ── Core location handler ───────────────────────────────────────────────────
+  // Core location handler
+  const onLocation = useCallback(
+    (loc: Location.LocationObject) => {
+      lastUpdateRef.current = Date.now();
+      setGpsSignalLost(false);
 
-  const onLocation = useCallback((loc: Location.LocationObject) => {
-    lastUpdateRef.current = Date.now();
-    setGpsSignalLost(false);
+      const { latitude, longitude, altitude } = loc.coords;
+      const coord: RouteCoordinate = {
+        latitude,
+        longitude,
+        timestamp: loc.timestamp,
+        type: currentTypeRef.current,
+        altitude: altitude ?? undefined,
+      };
 
-    const { latitude, longitude, altitude } = loc.coords;
-    const coord: RouteCoordinate = {
-      latitude,
-      longitude,
-      timestamp: loc.timestamp,
-      type: currentTypeRef.current,
-      altitude: altitude ?? undefined,
-    };
+      // Cancel treadmill timer once we have movement
+      if (coordsRef.current.length >= 1) {
+        cancelTreadmillTimer();
+      }
 
-    // Cancel treadmill timer once we have movement
-    if (coordsRef.current.length >= 1) {
-      cancelTreadmillTimer();
-    }
+      // Accumulate distance
+      if (lastPositionRef.current) {
+        const delta = haversineDistanceMeters(lastPositionRef.current, coord);
+        distanceRef.current += delta;
+        setDistanceMeters(distanceRef.current);
+      }
+      lastPositionRef.current = coord;
 
-    // Accumulate distance
-    if (lastPositionRef.current) {
-      const delta = haversineDistanceMeters(lastPositionRef.current, coord);
-      distanceRef.current += delta;
-      setDistanceMeters(distanceRef.current);
-    }
-    lastPositionRef.current = coord;
+      coordsRef.current = [...coordsRef.current, coord];
+      setCoordinates(coordsRef.current);
+      setCurrentPosition({ latitude, longitude });
+    },
+    [cancelTreadmillTimer],
+  );
 
-    coordsRef.current = [...coordsRef.current, coord];
-    setCoordinates(coordsRef.current);
-    setCurrentPosition({ latitude, longitude });
-  }, [cancelTreadmillTimer]);
-
-  // ── Watch helpers ───────────────────────────────────────────────────────────
-
+  // Watch helpers
   const locationAccuracy = useCallback((): Location.Accuracy => {
-    return accuracy === 'high'
+    return accuracy === "high"
       ? Location.Accuracy.BestForNavigation
       : Location.Accuracy.Balanced;
   }, [accuracy]);
@@ -185,27 +194,36 @@ export function useLocationTracking(
     subscriptionRef.current = null;
   }, []);
 
-  // ── Public API ──────────────────────────────────────────────────────────────
+  // Public API
+  const startTracking = useCallback(
+    async (initialType: IntervalType) => {
+      if (!gpsEnabled || permissionStatus !== "granted") return;
 
-  const startTracking = useCallback(async (initialType: IntervalType) => {
-    if (!gpsEnabled || permissionStatus !== 'granted') return;
+      currentTypeRef.current = initialType;
+      coordsRef.current = [];
+      distanceRef.current = 0;
+      lastPositionRef.current = null;
+      setCoordinates([]);
+      setDistanceMeters(0);
+      setPaceMinPerUnit(0);
+      setGpsSignalLost(false);
+      setTreadmillPrompt(false);
+      setIsTracking(true);
 
-    currentTypeRef.current = initialType;
-    coordsRef.current = [];
-    distanceRef.current = 0;
-    lastPositionRef.current = null;
-    setCoordinates([]);
-    setDistanceMeters(0);
-    setPaceMinPerUnit(0);
-    setGpsSignalLost(false);
-    setTreadmillPrompt(false);
-    setIsTracking(true);
-
-    await startWatch();
-    startSignalTimer();
-    startPaceTimer();
-    armTreadmillTimer();
-  }, [gpsEnabled, permissionStatus, startWatch, startSignalTimer, startPaceTimer, armTreadmillTimer]);
+      await startWatch();
+      startSignalTimer();
+      startPaceTimer();
+      armTreadmillTimer();
+    },
+    [
+      gpsEnabled,
+      permissionStatus,
+      startWatch,
+      startSignalTimer,
+      startPaceTimer,
+      armTreadmillTimer,
+    ],
+  );
 
   const pauseTracking = useCallback(() => {
     stopWatch();
@@ -215,14 +233,23 @@ export function useLocationTracking(
     setIsTracking(false);
   }, [stopWatch, stopSignalTimer, stopPaceTimer, cancelTreadmillTimer]);
 
-  const resumeTracking = useCallback(async (intervalType: IntervalType) => {
-    if (!gpsEnabled || permissionStatus !== 'granted') return;
-    currentTypeRef.current = intervalType;
-    setIsTracking(true);
-    await startWatch();
-    startSignalTimer();
-    startPaceTimer();
-  }, [gpsEnabled, permissionStatus, startWatch, startSignalTimer, startPaceTimer]);
+  const resumeTracking = useCallback(
+    async (intervalType: IntervalType) => {
+      if (!gpsEnabled || permissionStatus !== "granted") return;
+      currentTypeRef.current = intervalType;
+      setIsTracking(true);
+      await startWatch();
+      startSignalTimer();
+      startPaceTimer();
+    },
+    [
+      gpsEnabled,
+      permissionStatus,
+      startWatch,
+      startSignalTimer,
+      startPaceTimer,
+    ],
+  );
 
   const stopTracking = useCallback((): RouteData | null => {
     stopWatch();
@@ -244,12 +271,15 @@ export function useLocationTracking(
   }, []);
 
   // Cleanup on unmount
-  useEffect(() => () => {
-    stopWatch();
-    stopSignalTimer();
-    stopPaceTimer();
-    cancelTreadmillTimer();
-  }, [stopWatch, stopSignalTimer, stopPaceTimer, cancelTreadmillTimer]);
+  useEffect(
+    () => () => {
+      stopWatch();
+      stopSignalTimer();
+      stopPaceTimer();
+      cancelTreadmillTimer();
+    },
+    [stopWatch, stopSignalTimer, stopPaceTimer, cancelTreadmillTimer],
+  );
 
   return {
     permissionStatus,

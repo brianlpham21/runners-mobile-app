@@ -1,7 +1,7 @@
 import { Audio } from 'expo-av';
 import * as Haptics from 'expo-haptics';
 
-// ─── WAV generation ───────────────────────────────────────────────────────────
+// WAV generation
 // Generates an 8-bit, 8kHz mono WAV beep encoded as base64.
 // Runs once at module load so playback has no generation latency.
 
@@ -78,8 +78,7 @@ async function playWav(base64: string): Promise<void> {
   });
 }
 
-// ─── Public API ───────────────────────────────────────────────────────────────
-
+// Public API
 export async function playTransitionBeep(soundEnabled: boolean): Promise<void> {
   if (soundEnabled) {
     try {

@@ -11,8 +11,7 @@ import { getProgramById, getTotalWorkouts } from '../data/programs';
 import * as Storage from '../utils/storage';
 import { generateWorkoutCompletionId } from '../utils/helpers';
 
-// ─── State & actions ──────────────────────────────────────────────────────────
-
+// State & actions
 interface AppState {
   enrolledPrograms: EnrolledProgram[];
   completedWorkouts: CompletedWorkout[];
@@ -85,8 +84,7 @@ function reducer(state: AppState, action: Action): AppState {
   }
 }
 
-// ─── Context ──────────────────────────────────────────────────────────────────
-
+// Context
 interface AppContextValue {
   state: AppState;
 
@@ -111,8 +109,7 @@ interface AppContextValue {
 
 const AppContext = createContext<AppContextValue | null>(null);
 
-// ─── Provider ─────────────────────────────────────────────────────────────────
-
+// Provider
 export function AppProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(reducer, initialState);
 
@@ -142,8 +139,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     }
   }, [state.userSettings, state.isLoaded]);
 
-  // ─── Actions ────────────────────────────────────────────────────────────
-
+  // Actions
   const enrollInProgram = useCallback(async (programId: string) => {
     const existing = state.enrolledPrograms.find(e => e.programId === programId);
     if (existing) return;
@@ -219,8 +215,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     dispatch({ type: 'RESET_PROGRAM', payload: programId });
   }, []);
 
-  // ─── Selectors ──────────────────────────────────────────────────────────
-
+  // Selectors
   const getEnrollment = useCallback(
     (programId: string) => state.enrolledPrograms.find(e => e.programId === programId),
     [state.enrolledPrograms],

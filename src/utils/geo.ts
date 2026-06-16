@@ -1,7 +1,6 @@
 import { RouteCoordinate, RouteBoundingBox, IntervalType } from '../types';
 
-// ─── Distance ─────────────────────────────────────────────────────────────────
-
+// Distance
 export interface LatLng {
   latitude: number;
   longitude: number;
@@ -30,8 +29,7 @@ export function totalDistanceMeters(coords: LatLng[]): number {
   return total;
 }
 
-// ─── Unit conversion ──────────────────────────────────────────────────────────
-
+// Unit conversion
 export function metersToUnit(meters: number, unit: 'km' | 'mile'): number {
   return unit === 'km' ? meters / 1000 : meters / 1609.344;
 }
@@ -42,8 +40,7 @@ export function formatDistance(meters: number, unit: 'km' | 'mile'): string {
   return `${d.toFixed(2)} ${unit}`;
 }
 
-// ─── Pace ─────────────────────────────────────────────────────────────────────
-
+// Pace
 /** Returns pace in min/unit. Returns 0 if no movement. */
 export function calcPace(
   distanceMeters: number,
@@ -78,8 +75,7 @@ export function recentPace(
   return calcPace(dist, dur, unit);
 }
 
-// ─── Bounding box ─────────────────────────────────────────────────────────────
-
+// Bounding box
 export function calculateBoundingBox(coords: LatLng[]): RouteBoundingBox | null {
   if (coords.length === 0) return null;
   let minLat = Infinity, maxLat = -Infinity;
@@ -93,8 +89,7 @@ export function calculateBoundingBox(coords: LatLng[]): RouteBoundingBox | null 
   return { minLat, maxLat, minLng, maxLng };
 }
 
-// ─── Polyline segments ────────────────────────────────────────────────────────
-
+// Polyline segments
 export interface PolylineSegment {
   type: IntervalType;
   coords: LatLng[];
@@ -134,8 +129,7 @@ export function buildPolylineSegments(coordinates: RouteCoordinate[]): PolylineS
   return segments;
 }
 
-// ─── Elevation ────────────────────────────────────────────────────────────────
-
+// Elevation
 export function elevationGainMeters(coordinates: RouteCoordinate[]): number {
   let gain = 0;
   for (let i = 1; i < coordinates.length; i++) {
@@ -148,8 +142,7 @@ export function elevationGainMeters(coordinates: RouteCoordinate[]): number {
   return gain;
 }
 
-// ─── Fastest run-segment pace ─────────────────────────────────────────────────
-
+// Fastest run-segment pace
 export function fastestRunSegmentPace(
   coordinates: RouteCoordinate[],
   unit: 'km' | 'mile',

@@ -18,8 +18,7 @@ export const DEFAULT_SETTINGS: UserSettings = {
   pauseTrackingOnPause: false,
 };
 
-// ─── Enrolled programs ────────────────────────────────────────────────────────
-
+// Enrolled programs
 export async function loadEnrolledPrograms(): Promise<EnrolledProgram[]> {
   const raw = await AsyncStorage.getItem(KEYS.ENROLLED_PROGRAMS);
   return raw ? (JSON.parse(raw) as EnrolledProgram[]) : [];
@@ -29,8 +28,7 @@ export async function saveEnrolledPrograms(data: EnrolledProgram[]): Promise<voi
   await AsyncStorage.setItem(KEYS.ENROLLED_PROGRAMS, JSON.stringify(data));
 }
 
-// ─── Completed workouts ───────────────────────────────────────────────────────
-
+// Completed workouts
 export async function loadCompletedWorkouts(): Promise<CompletedWorkout[]> {
   const raw = await AsyncStorage.getItem(KEYS.COMPLETED_WORKOUTS);
   return raw ? (JSON.parse(raw) as CompletedWorkout[]) : [];
@@ -40,8 +38,7 @@ export async function saveCompletedWorkouts(data: CompletedWorkout[]): Promise<v
   await AsyncStorage.setItem(KEYS.COMPLETED_WORKOUTS, JSON.stringify(data));
 }
 
-// ─── Settings ─────────────────────────────────────────────────────────────────
-
+// Settings
 export async function loadUserSettings(): Promise<UserSettings> {
   const raw = await AsyncStorage.getItem(KEYS.USER_SETTINGS);
   return raw ? { ...DEFAULT_SETTINGS, ...(JSON.parse(raw) as Partial<UserSettings>) } : DEFAULT_SETTINGS;
@@ -51,8 +48,7 @@ export async function saveUserSettings(data: UserSettings): Promise<void> {
   await AsyncStorage.setItem(KEYS.USER_SETTINGS, JSON.stringify(data));
 }
 
-// ─── Bulk load / reset ────────────────────────────────────────────────────────
-
+// Bulk load / reset
 export async function loadAllData() {
   const [enrolled, completed, settings] = await Promise.all([
     loadEnrolledPrograms(),

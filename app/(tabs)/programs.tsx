@@ -78,8 +78,7 @@ export default function ProgramsScreen() {
   );
 }
 
-// ─── Program detail modal ─────────────────────────────────────────────────────
-
+// Program detail modal
 interface ModalProps {
   program: Program;
   enrollment: ReturnType<ReturnType<typeof useApp>['getEnrollment']>;
@@ -276,8 +275,7 @@ function WeekSection({
   );
 }
 
-// ─── Styles ───────────────────────────────────────────────────────────────────
-
+// Styles
 const styles = StyleSheet.create({
   container: {
     flex: 1,
