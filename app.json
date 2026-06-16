@@ -1,0 +1,71 @@
+{
+  "expo": {
+    "name": "Runners",
+    "slug": "runners-mobile-app",
+    "version": "1.0.0",
+    "sdkVersion": "54.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "splash": {
+      "backgroundColor": "#0A0A0A",
+      "resizeMode": "contain"
+    },
+    "assetBundlePatterns": [
+      "**/*"
+    ],
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "xyz.effi.runners",
+      "infoPlist": {
+        "UIBackgroundModes": [
+          "audio",
+          "location"
+        ],
+        "NSLocationWhenInUseUsageDescription": "Runners tracks your GPS route during workouts.",
+        "NSLocationAlwaysUsageDescription": "Runners tracks your GPS route during workouts.",
+        "NSLocationAlwaysAndWhenInUseUsageDescription": "Allow Runners to track your route while running."
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#0A0A0A"
+      },
+      "package": "xyz.effi.runners",
+      "permissions": [
+        "ACCESS_FINE_LOCATION",
+        "ACCESS_COARSE_LOCATION",
+        "ACCESS_BACKGROUND_LOCATION",
+        "android.permission.MODIFY_AUDIO_SETTINGS",
+        "android.permission.ACCESS_COARSE_LOCATION",
+        "android.permission.ACCESS_FINE_LOCATION"
+      ]
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-av",
+        {
+          "microphonePermission": false
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationAlwaysAndWhenInUsePermission": "Allow Runners to track your route while running.",
+          "locationWhenInUsePermission": "Allow Runners to track your route while running.",
+          "isIosBackgroundLocationEnabled": true
+        }
+      ]
+    ],
+    "scheme": "runners",
+    "experiments": {
+      "typedRoutes": true
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "e5fa322f-ad9e-4c45-9d6e-0c6e39b32568"
+      }
+    }
+  }
+}
